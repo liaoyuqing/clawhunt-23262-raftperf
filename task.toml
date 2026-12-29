@@ -1,0 +1,46 @@
+version = "1.0"
+
+[metadata]
+id = "raftperf-etcdraft-14249"
+title = "Raft log store performance optimization on etcd-io/raft"
+domain = "consensus-library"
+category = "backend"
+difficulty = "expert"
+license = "Apache-2.0"
+ai_training_and_evaluation_allowed = true
+tags = ["go", "performance-optimization", "raft", "consensus", "storage"]
+
+[task]
+instruction = "instruction.md"
+starter_dir = "environment/workspace"
+reference_solution = "solution/solve.sh"
+rubric_md = "rubric.md"
+blocking_md = "blocking.md"
+verifier_dir = "tests"
+evidence_dir = "evidence"
+
+[environment]
+dockerfile = "environment/Dockerfile"
+image_tag = "raftperf-task:1.23"
+base_image = "golang:1.23-bookworm"
+base_image_digest = "sha256:167053a2bb901972bf2c1611f8f52c44d5fe7e762e5cab213708d82c421614db"
+go = "1.23"
+cpus = 4
+memory_mb = 4096
+network = "none"
+external_dependencies = []
+
+[verifier]
+entrypoint = "tests/test.sh"
+command = "bash tests/test.sh"
+exit_pass = 0
+exit_fail = 1
+timeout_sec = 2400
+score_range = [0, 100]
+pass_rule = "no blocking criterion triggered and every threshold met"
+cases = 20
+
+[trial]
+dir = "trials"
+model = "see trials/trial-01/result.md"
+verify_script = "tools/verify_trial.py"

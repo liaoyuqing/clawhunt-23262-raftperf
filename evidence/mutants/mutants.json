@@ -1,0 +1,221 @@
+{
+  "killed": 12,
+  "total": 12,
+  "results": [
+    {
+      "id": "M01",
+      "name": "naive_full_copy_append",
+      "description": "Append copies the whole extant log on every call.",
+      "expected_detector": "performance",
+      "verdict": "fail",
+      "blocking": [
+        "B8"
+      ],
+      "killed": true,
+      "ratios": {
+        "append_batch": 0.97341,
+        "append_seq": 1.132761,
+        "compact_churn": 0.004993,
+        "entries_read": 0.005959,
+        "term_scan": 0.002906
+      }
+    },
+    {
+      "id": "M02",
+      "name": "linear_term_scan",
+      "description": "Term scans the whole log linearly instead of using the term index.",
+      "expected_detector": "performance",
+      "verdict": "fail",
+      "blocking": [
+        "B8"
+      ],
+      "killed": true,
+      "ratios": {
+        "append_batch": 0.003514,
+        "append_seq": 0.000875,
+        "compact_churn": 0.003977,
+        "entries_read": 0.0,
+        "term_scan": 1.020435
+      }
+    },
+    {
+      "id": "M03",
+      "name": "deep_copy_entries",
+      "description": "Entries deep-copies every returned entry.",
+      "expected_detector": "performance",
+      "verdict": "fail",
+      "blocking": [
+        "B8"
+      ],
+      "killed": true,
+      "ratios": {
+        "append_batch": 0.003274,
+        "append_seq": 0.000749,
+        "compact_churn": 0.003115,
+        "entries_read": 0.723618,
+        "term_scan": 0.002542
+      }
+    },
+    {
+      "id": "M04",
+      "name": "no_max_size_limit",
+      "description": "Entries ignores maxSize and always returns the whole range.",
+      "expected_detector": "semantic",
+      "verdict": "fail",
+      "blocking": [
+        "B1",
+        "B3"
+      ],
+      "killed": true,
+      "ratios": {
+        "append_batch": 0.003803,
+        "append_seq": 0.001255,
+        "compact_churn": 0.003158,
+        "entries_read": 0.003164,
+        "term_scan": 0.00335
+      }
+    },
+    {
+      "id": "M05",
+      "name": "compact_noop",
+      "description": "Compact does not advance the compaction boundary.",
+      "expected_detector": "semantic",
+      "verdict": "fail",
+      "blocking": [
+        "B1",
+        "B2",
+        "B3"
+      ],
+      "killed": true,
+      "ratios": {
+        "append_batch": 0.003673,
+        "append_seq": 0.001149,
+        "compact_churn": 0.0,
+        "entries_read": 0.005976,
+        "term_scan": 0.003179
+      }
+    },
+    {
+      "id": "M06",
+      "name": "term_off_by_one",
+      "description": "Term returns the term of the previous index.",
+      "expected_detector": "semantic",
+      "verdict": "fail",
+      "blocking": [
+        "B1",
+        "B2",
+        "B3",
+        "B7"
+      ],
+      "killed": true,
+      "ratios": {
+        "append_batch": 0.004384,
+        "append_seq": 0.001197,
+        "compact_churn": 0.004009,
+        "entries_read": 0.0,
+        "term_scan": 0.003323
+      }
+    },
+    {
+      "id": "M07",
+      "name": "snapshot_term_wrong",
+      "description": "CreateSnapshot records the term of the boundary entry instead of the snapshot index.",
+      "expected_detector": "semantic",
+      "verdict": "fail",
+      "blocking": [
+        "B1",
+        "B2",
+        "B3",
+        "B5",
+        "B8"
+      ],
+      "killed": true,
+      "ratios": {}
+    },
+    {
+      "id": "M08",
+      "name": "drop_payload",
+      "description": "Append drops the payload of the appended entry.",
+      "expected_detector": "semantic",
+      "verdict": "fail",
+      "blocking": [
+        "B1",
+        "B3"
+      ],
+      "killed": true,
+      "ratios": {
+        "append_batch": 0.003337,
+        "append_seq": 0.000727,
+        "compact_churn": 0.0,
+        "entries_read": 0.0,
+        "term_scan": 0.002698
+      }
+    },
+    {
+      "id": "M09",
+      "name": "lastindex_off_by_one",
+      "description": "LastIndex reports one less than the real last index.",
+      "expected_detector": "semantic",
+      "verdict": "fail",
+      "blocking": [
+        "B1",
+        "B2",
+        "B3",
+        "B8"
+      ],
+      "killed": true,
+      "ratios": {}
+    },
+    {
+      "id": "M10",
+      "name": "entries_ignores_compact",
+      "description": "Entries returns entries below the compaction boundary instead of ErrCompacted.",
+      "expected_detector": "semantic",
+      "verdict": "fail",
+      "blocking": [
+        "B1",
+        "B3"
+      ],
+      "killed": true,
+      "ratios": {
+        "append_batch": 0.003465,
+        "append_seq": 0.000951,
+        "compact_churn": 0.004992,
+        "entries_read": 0.008942,
+        "term_scan": 0.003491
+      }
+    },
+    {
+      "id": "M11",
+      "name": "alias_after_conflict",
+      "description": "A conflicting append overwrites entries that were already handed out to a caller.",
+      "expected_detector": "semantic",
+      "verdict": "fail",
+      "blocking": [
+        "B1",
+        "B2",
+        "B3",
+        "B5",
+        "B8"
+      ],
+      "killed": true,
+      "ratios": {}
+    },
+    {
+      "id": "M12",
+      "name": "snapshot_no_data",
+      "description": "CreateSnapshot discards the snapshot payload.",
+      "expected_detector": "semantic",
+      "verdict": "fail",
+      "blocking": [
+        "B1",
+        "B2",
+        "B3",
+        "B5",
+        "B8"
+      ],
+      "killed": true,
+      "ratios": {}
+    }
+  ]
+}

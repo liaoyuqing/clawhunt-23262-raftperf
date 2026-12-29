@@ -1,0 +1,7 @@
+﻿C0 PASS all files present
+C1 PASS exit=0
+C2 PASS verdict=fail blocking=['B8']
+C3 PASS verdict=pass blocking=[]
+C4 PASS MUTANTS_RESULT killed=12/12
+C5 PASS 
+CHECKPOINT_RESULT passed=6/6

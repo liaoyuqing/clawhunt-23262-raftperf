@@ -1,0 +1,12 @@
+{
+  "upstream_repo": "https://github.com/etcd-io/raft",
+  "upstream_tag": "v3.6.0",
+  "upstream_commit_full": "f35a02212416d045c574e30aa59d4b07c4b8d732",
+  "upstream_commit_short": "f35a022",
+  "upstream_commit_date": "2025-02-05T08:13:35Z",
+  "upstream_license": "Apache-2.0",
+  "upstream_go_requirement": "go 1.23 (toolchain go1.23.6)",
+  "module_path": "go.etcd.io/raft/v3",
+  "imported_at": "environment/workspace/raftlib",
+  "purpose": "Real upstream Raft implementation used as the baseline library for the raftperf performance-optimization exercise. The candidate optimizes only its own store package, never raftlib."
+}

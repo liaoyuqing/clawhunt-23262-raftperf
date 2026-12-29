@@ -1,0 +1,88 @@
+{
+  "blocking": [],
+  "checks": {
+    "benchmark": {
+      "error": null
+    },
+    "cluster_tests": {
+      "exit": 0,
+      "output": "ok  \traftperf/hidden\t1.545s\n"
+    },
+    "contract_tests": {
+      "exit": 0,
+      "output": "ok  \traftperf/store\t1.558s\n"
+    },
+    "go_vet": {
+      "exit": 0,
+      "output": ""
+    },
+    "gofmt": {
+      "exit": 0,
+      "output": ""
+    },
+    "protected_files": {
+      "changed": []
+    },
+    "race": {
+      "exit": 2,
+      "output": "go: -race requires cgo; enable cgo by setting CGO_ENABLED=1\n",
+      "skipped": true
+    },
+    "visible_tests": {
+      "exit": 0,
+      "output": "?   \traftperf/bench\t[no test files]\nok  \traftperf/hidden\t(cached)\nok  \traftperf/store\t(cached)\n"
+    }
+  },
+  "metrics": [
+    {
+      "alloc_kb": 4836,
+      "checksum": 20000,
+      "ns_per_op": 360.12,
+      "ops": 20000,
+      "total_ns": 7202400,
+      "workload": "append_seq"
+    },
+    {
+      "alloc_kb": 0,
+      "checksum": 200000,
+      "ns_per_op": 317.3595,
+      "ops": 200000,
+      "total_ns": 63471900,
+      "workload": "append_batch"
+    },
+    {
+      "alloc_kb": 0,
+      "checksum": 200000,
+      "ns_per_op": 41.3075,
+      "ops": 200000,
+      "total_ns": 8261500,
+      "workload": "term_scan"
+    },
+    {
+      "alloc_kb": 0,
+      "checksum": 2000000,
+      "ns_per_op": 0,
+      "ops": 20000,
+      "total_ns": 0,
+      "workload": "entries_read"
+    },
+    {
+      "alloc_kb": 0,
+      "checksum": 16020800,
+      "ns_per_op": 8237.5,
+      "ops": 800,
+      "total_ns": 6590000,
+      "workload": "compact_churn"
+    }
+  ],
+  "ratios": {
+    "append_batch": 0.006639,
+    "append_seq": 0.001855,
+    "compact_churn": 0.013105,
+    "entries_read": 0.0,
+    "term_scan": 0.004764
+  },
+  "score": 100,
+  "verdict": "pass",
+  "workspace": "tests\\_refws"
+}

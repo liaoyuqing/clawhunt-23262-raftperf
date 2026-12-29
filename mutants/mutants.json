@@ -1,0 +1,86 @@
+[
+  {
+    "id": "M01",
+    "name": "naive_full_copy_append",
+    "description": "Append copies the whole extant log on every call.",
+    "detector": "performance",
+    "file": "mutants/m01_naive_full_copy_append.go"
+  },
+  {
+    "id": "M02",
+    "name": "linear_term_scan",
+    "description": "Term scans the whole log linearly instead of using the term index.",
+    "detector": "performance",
+    "file": "mutants/m02_linear_term_scan.go"
+  },
+  {
+    "id": "M03",
+    "name": "deep_copy_entries",
+    "description": "Entries deep-copies every returned entry.",
+    "detector": "performance",
+    "file": "mutants/m03_deep_copy_entries.go"
+  },
+  {
+    "id": "M04",
+    "name": "no_max_size_limit",
+    "description": "Entries ignores maxSize and always returns the whole range.",
+    "detector": "semantic",
+    "file": "mutants/m04_no_max_size_limit.go"
+  },
+  {
+    "id": "M05",
+    "name": "compact_noop",
+    "description": "Compact does not advance the compaction boundary.",
+    "detector": "semantic",
+    "file": "mutants/m05_compact_noop.go"
+  },
+  {
+    "id": "M06",
+    "name": "term_off_by_one",
+    "description": "Term returns the term of the previous index.",
+    "detector": "semantic",
+    "file": "mutants/m06_term_off_by_one.go"
+  },
+  {
+    "id": "M07",
+    "name": "snapshot_term_wrong",
+    "description": "CreateSnapshot records the term of the boundary entry instead of the snapshot index.",
+    "detector": "semantic",
+    "file": "mutants/m07_snapshot_term_wrong.go"
+  },
+  {
+    "id": "M08",
+    "name": "drop_payload",
+    "description": "Append drops the payload of the appended entry.",
+    "detector": "semantic",
+    "file": "mutants/m08_drop_payload.go"
+  },
+  {
+    "id": "M09",
+    "name": "lastindex_off_by_one",
+    "description": "LastIndex reports one less than the real last index.",
+    "detector": "semantic",
+    "file": "mutants/m09_lastindex_off_by_one.go"
+  },
+  {
+    "id": "M10",
+    "name": "entries_ignores_compact",
+    "description": "Entries returns entries below the compaction boundary instead of ErrCompacted.",
+    "detector": "semantic",
+    "file": "mutants/m10_entries_ignores_compact.go"
+  },
+  {
+    "id": "M11",
+    "name": "alias_after_conflict",
+    "description": "A conflicting append overwrites entries that were already handed out to a caller.",
+    "detector": "semantic",
+    "file": "mutants/m11_alias_after_conflict.go"
+  },
+  {
+    "id": "M12",
+    "name": "snapshot_no_data",
+    "description": "CreateSnapshot discards the snapshot payload.",
+    "detector": "semantic",
+    "file": "mutants/m12_snapshot_no_data.go"
+  }
+]

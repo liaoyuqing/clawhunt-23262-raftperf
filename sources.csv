@@ -1,0 +1,13 @@
+name,version,kind,license,source,usage,license_file
+go.etcd.io/raft/v3,v3.6.0,source,Apache-2.0,https://github.com/etcd-io/raft (tag v3.6.0 commit f35a022),upstream Raft consensus library used as the read-only baseline library of the exercise,environment/workspace/raftlib/LICENSE
+github.com/gogo/protobuf,v1.3.2,dependency,BSD-3-Clause,https://github.com/gogo/protobuf (tag v1.3.2),vendored transitive dependency of the upstream module,environment/workspace/vendor/github.com/gogo/protobuf
+github.com/golang/protobuf,v1.5.4,dependency,BSD-3-Clause,https://github.com/golang/protobuf (tag v1.5.4),vendored transitive dependency of the upstream module,environment/workspace/vendor/github.com/golang/protobuf
+google.golang.org/protobuf,v1.33.0,dependency,BSD-3-Clause,https://github.com/protocolbuffers/protobuf-go (tag v1.33.0),vendored transitive dependency of the upstream module,environment/workspace/vendor/google.golang.org/protobuf
+Go toolchain,1.23,toolchain,BSD-3-Clause,https://go.dev/dl (image golang:1.23-bookworm pinned by digest),build and test toolchain used inside the task container,environment/Dockerfile
+raftperf store baseline,,original,MIT,written for this task,naive in-memory raft.Storage implementation that the candidate optimizes,LICENSE
+raftperf benchmark harness,,original,MIT,written for this task,deterministic benchmark used by the grader,environment/workspace/bench/main.go
+raftperf reference solution,,original,MIT,written for this task,reference optimized store implementation,solution/files/store_optimized.go
+raftperf hidden tests,,original,MIT,written for this task,black-box contract and cluster tests,tests/hidden/
+raftperf grader and tools,,original,MIT,written for this task,executable rubric grader mutant generator and runner,tools/
+raftperf mutants,,original,MIT,written for this task,twelve deliberately broken variants used to calibrate the grader,mutants/
+raftperf benchmark data,,synthetic,n/a,generated in-process from the fixed seed 23262,all data used by the benchmark and the tests,environment/workspace/bench/main.go

@@ -1,0 +1,274 @@
+diff --git a/store/store.go b/store/store.go
+index 05b1811..ee23efe 100644
+--- a/store/store.go
++++ b/store/store.go
+@@ -1,10 +1,17 @@
+ // Package store contains the candidate-editable in-memory log store that
+ // implements the etcd-io/raft v3 Storage interface.
+ //
+-// Baseline (slow) implementation for the performance-optimization exercise.
+-// Semantics follow go.etcd.io/raft/v3 MemoryStorage; the implementation is a
+-// deliberately naive form (full-slice copies on every append, linear scans
+-// for term lookups, full copy on compaction).
++// Entries are kept in a single slice whose first element is the dummy entry at
++// the compaction boundary. The slice is never modified in place once a
++// sub-slice may have been handed to a caller: appends that overwrite an
++// existing tail allocate a new backing array, and compaction only re-slices.
++// This lets Entries return a capacity-limited view without copying entry
++// payloads while keeping previously returned slices stable across mutations.
++//
++// A parallel prefix-sum array over entry sizes (len(Data)+16, matching the
++// baseline's maxSize accounting) makes the maxSize-limited Entries lookup
++// O(log n) instead of a linear scan. It is rebuilt lazily if a LogStore is
++// constructed directly with only ents populated.
+ package store
+ 
+ import (
+@@ -26,11 +33,43 @@ type LogStore struct {
+ 	hardState pb.HardState
+ 	snapshot  pb.Snapshot
+ 	ents      []pb.Entry // ents[0] is the dummy boundary entry
++	// sizes[i] is a monotonically increasing cumulative size (sum of
++	// len(Data)+16) over ents[:i]. sizes[0] need not be zero after compaction;
++	// only differences are used, so compaction can re-slice it in O(1).
++	sizes []uint64
++	// cleanData records that no stored entry has a non-nil, zero-length Data
++	// slice (the baseline normalises those to nil when returning entries).
++	cleanData bool
+ }
+ 
+ // NewLogStore creates an empty LogStore.
+ func NewLogStore() *LogStore {
+-	return &LogStore{ents: make([]pb.Entry, 1)}
++	return &LogStore{
++		ents:      make([]pb.Entry, 1),
++		sizes:     []uint64{0, 16},
++		cleanData: true,
++	}
++}
++
++// ensureSizes rebuilds the prefix sums for stores that were not created via
++// NewLogStore (e.g. a literal with only ents set).
++func (s *LogStore) ensureSizes() {
++	if len(s.sizes) == len(s.ents)+1 {
++		return
++	}
++	sizes := make([]uint64, len(s.ents)+1)
++	clean := true
++	var total uint64
++	for i := range s.ents {
++		d := s.ents[i].Data
++		if d != nil && len(d) == 0 {
++			clean = false
++		}
++		total += uint64(len(d)) + 16
++		sizes[i+1] = total
++	}
++	s.sizes = sizes
++	s.cleanData = clean
+ }
+ 
+ func (s *LogStore) InitialState() (pb.HardState, pb.ConfState, error) {
+@@ -47,7 +86,8 @@ func (s *LogStore) SetHardState(st pb.HardState) error {
+ }
+ 
+ // Entries returns a slice of consecutive log entries in [lo, hi).
+-// The baseline deep-copies every returned entry.
++// The returned slice aliases the store's backing array but is capacity-limited
++// so that a caller append cannot overwrite neighbouring entries.
+ func (s *LogStore) Entries(lo, hi, maxSize uint64) ([]pb.Entry, error) {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+@@ -61,22 +101,62 @@ func (s *LogStore) Entries(lo, hi, maxSize uint64) ([]pb.Entry, error) {
+ 	if len(s.ents) == 1 {
+ 		return nil, ErrUnavailable
+ 	}
+-	out := make([]pb.Entry, 0, hi-lo)
+-	var total uint64
+-	for i := lo; i < hi; i++ {
+-		e := s.ents[i-offset]
+-		cp := e
+-		cp.Data = append([]byte(nil), e.Data...)
+-		out = append(out, cp)
+-		total += uint64(len(e.Data)) + 16
+-		if maxSize != ^uint64(0) && total > maxSize && len(out) > 1 {
+-			break
++	s.ensureSizes()
++	start := lo - offset
++	limit := hi - offset
++	count := limit - start
++
++	// Match the baseline's maxSize accounting exactly: the entry that pushes
++	// the running total (len(Data)+16 per entry) over maxSize is still
++	// included, at least two entries are returned when available, and a
++	// maxSize of ^uint64(0) disables the limit.
++	var n uint64
++	switch {
++	case count == 0:
++		n = 0
++	case maxSize == ^uint64(0), count == 1:
++		n = count
++	case s.sizes[limit]-s.sizes[start] <= maxSize:
++		n = count
++	default:
++		loN, hiN := uint64(2), count
++		for loN < hiN {
++			mid := loN + (hiN-loN)/2
++			if s.sizes[start+mid]-s.sizes[start] > maxSize {
++				hiN = mid
++			} else {
++				loN = mid + 1
++			}
+ 		}
++		n = loN
+ 	}
+-	return out, nil
++	end := start + n
++	if !s.cleanData {
++		// The baseline materialises each entry's Data through
++		// append([]byte(nil), ...), which turns an empty non-nil payload into
++		// nil. Only stores built directly with such entries take this path.
++		needCopy := false
++		for i := start; i < end; i++ {
++			if d := s.ents[i].Data; d != nil && len(d) == 0 {
++				needCopy = true
++				break
++			}
++		}
++		if needCopy {
++			out := make([]pb.Entry, n)
++			copy(out, s.ents[start:end])
++			for i := range out {
++				if out[i].Data != nil && len(out[i].Data) == 0 {
++					out[i].Data = nil
++				}
++			}
++			return out, nil
++		}
++	}
++	return s.ents[start:end:end], nil
+ }
+ 
+-// Term returns the term of the entry at index i. The baseline scans linearly.
++// Term returns the term of the entry at index i.
+ func (s *LogStore) Term(i uint64) (uint64, error) {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+@@ -84,12 +164,10 @@ func (s *LogStore) Term(i uint64) (uint64, error) {
+ 	if i < offset {
+ 		return 0, ErrCompacted
+ 	}
+-	for j := range s.ents {
+-		if s.ents[j].Index == i {
+-			return s.ents[j].Term, nil
+-		}
++	if i-offset >= uint64(len(s.ents)) {
++		return 0, ErrUnavailable
+ 	}
+-	return 0, ErrUnavailable
++	return s.ents[i-offset].Term, nil
+ }
+ 
+ func (s *LogStore) lastIndex() uint64 { return s.ents[0].Index + uint64(len(s.ents)) - 1 }
+@@ -120,6 +198,8 @@ func (s *LogStore) ApplySnapshot(snap pb.Snapshot) error {
+ 	}
+ 	s.snapshot = snap
+ 	s.ents = []pb.Entry{{Term: snap.Metadata.Term, Index: snap.Metadata.Index}}
++	s.sizes = []uint64{0, 16}
++	s.cleanData = true
+ 	return nil
+ }
+ 
+@@ -143,7 +223,8 @@ func (s *LogStore) CreateSnapshot(i uint64, cs *pb.ConfState, data []byte) (pb.S
+ }
+ 
+ // Compact discards all log entries prior to compactIndex.
+-// The baseline copies the whole remaining slice.
++// Re-slicing keeps the backing array intact, so slices previously returned by
++// Entries remain valid, and makes compaction O(1).
+ func (s *LogStore) Compact(compactIndex uint64) error {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+@@ -154,16 +235,14 @@ func (s *LogStore) Compact(compactIndex uint64) error {
+ 	if compactIndex > s.lastIndex() {
+ 		panic("compact out of bound")
+ 	}
++	s.ensureSizes()
+ 	i := compactIndex - offset
+-	ents := make([]pb.Entry, 0, uint64(len(s.ents))-i+1)
+-	ents = append(ents, s.ents[i])
+-	ents = append(ents, s.ents[i+1:]...)
+-	s.ents = ents
++	s.ents = s.ents[i:]
++	s.sizes = s.sizes[i:]
+ 	return nil
+ }
+ 
+-// Append the new entries to storage. The baseline copies the entire log on
+-// every call (O(n) per call, O(n^2) over a growing log).
++// Append adds the new entries to storage in amortized O(len(entries)) time.
+ func (s *LogStore) Append(entries []pb.Entry) error {
+ 	if len(entries) == 0 {
+ 		return nil
+@@ -179,17 +258,53 @@ func (s *LogStore) Append(entries []pb.Entry) error {
+ 		entries = entries[first-entries[0].Index:]
+ 	}
+ 	offset := entries[0].Index - s.ents[0].Index
++	if uint64(len(s.ents)) < offset {
++		panic("missing log entry")
++	}
++	s.ensureSizes()
++	// Keep the invariant used by Entries: stored entries with a zero-length
++	// payload have nil Data, matching what the baseline returns. Copy the
++	// input slice only in this rare case so the caller's entries are not
++	// modified.
++	normalize := false
++	for i := range entries {
++		if d := entries[i].Data; d != nil && len(d) == 0 {
++			normalize = true
++			break
++		}
++	}
++	if normalize {
++		cp := make([]pb.Entry, len(entries))
++		copy(cp, entries)
++		for i := range cp {
++			if cp[i].Data != nil && len(cp[i].Data) == 0 {
++				cp[i].Data = nil
++			}
++		}
++		entries = cp
++	}
+ 	switch {
+ 	case uint64(len(s.ents)) > offset:
+-		newEnts := make([]pb.Entry, 0, offset+uint64(len(entries)))
+-		newEnts = append(newEnts, s.ents[:offset]...)
+-		newEnts = append(newEnts, entries...)
+-		s.ents = newEnts
++		// Overwriting an existing tail: cap the prefix at offset so append
++		// allocates a fresh array and cannot disturb slices handed out by
++		// Entries for entries at index >= offset.
++		sizes := s.sizes[:offset+1]
++		base := sizes[offset]
++		for i := range entries {
++			base += uint64(len(entries[i].Data)) + 16
++			sizes = append(sizes, base)
++		}
++		s.ents = append(s.ents[:offset:offset], entries...)
++		s.sizes = sizes
+ 	case uint64(len(s.ents)) == offset:
+-		newEnts := make([]pb.Entry, 0, len(s.ents)+len(entries))
+-		newEnts = append(newEnts, s.ents...)
+-		newEnts = append(newEnts, entries...)
+-		s.ents = newEnts
++		base := s.sizes[len(s.ents)]
++		sizes := s.sizes
++		for i := range entries {
++			base += uint64(len(entries[i].Data)) + 16
++			sizes = append(sizes, base)
++		}
++		s.ents = append(s.ents, entries...)
++		s.sizes = sizes
+ 	default:
+ 		panic("missing log entry")
+ 	}

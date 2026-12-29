@@ -1,0 +1,78 @@
+{
+  "label": "diagnostic: candidate store.go only (candidate tests removed)",
+  "verdict": "pass",
+  "blocking": [],
+  "score": 100,
+  "ratios": {
+    "append_batch": 0.007408,
+    "append_seq": 0.002005,
+    "compact_churn": 0,
+    "entries_read": 0,
+    "term_scan": 0.015408
+  },
+  "checks": {
+    "benchmark": {
+      "exit": null
+    },
+    "cluster_tests": {
+      "exit": 0
+    },
+    "contract_tests": {
+      "exit": 0
+    },
+    "go_vet": {
+      "exit": 0
+    },
+    "gofmt": {
+      "exit": 0
+    },
+    "protected_files": {
+      "exit": null,
+      "changed": []
+    },
+    "race": {
+      "exit": 2,
+      "skipped": true
+    },
+    "visible_tests": {
+      "exit": 0
+    }
+  },
+  "metrics": [
+    {
+      "workload": "append_seq",
+      "ns_per_op": 389.115,
+      "ops": 20000,
+      "checksum": 20000,
+      "alloc_kb": 6941
+    },
+    {
+      "workload": "append_batch",
+      "ns_per_op": 354.0885,
+      "ops": 200000,
+      "checksum": 200000,
+      "alloc_kb": 0
+    },
+    {
+      "workload": "term_scan",
+      "ns_per_op": 133.6055,
+      "ops": 200000,
+      "checksum": 200000,
+      "alloc_kb": 0
+    },
+    {
+      "workload": "entries_read",
+      "ns_per_op": 0,
+      "ops": 20000,
+      "checksum": 2000000,
+      "alloc_kb": 0
+    },
+    {
+      "workload": "compact_churn",
+      "ns_per_op": 0,
+      "ops": 800,
+      "checksum": 16020800,
+      "alloc_kb": 0
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "append_seq": {
+    "workload": "append_seq",
+    "ns_per_op": 194096.395,
+    "total_ns": 3881927900,
+    "ops": 20000,
+    "checksum": 20000,
+    "alloc_kb": 9455539
+  },
+  "append_batch": {
+    "workload": "append_batch",
+    "ns_per_op": 47799.421,
+    "total_ns": 9559884200,
+    "ops": 200000,
+    "checksum": 200000,
+    "alloc_kb": 0
+  },
+  "term_scan": {
+    "workload": "term_scan",
+    "ns_per_op": 8671.117,
+    "total_ns": 1734223400,
+    "ops": 200000,
+    "checksum": 200000,
+    "alloc_kb": 0
+  },
+  "entries_read": {
+    "workload": "entries_read",
+    "ns_per_op": 8431.965,
+    "total_ns": 168639300,
+    "ops": 20000,
+    "checksum": 2000000,
+    "alloc_kb": 0
+  },
+  "compact_churn": {
+    "workload": "compact_churn",
+    "ns_per_op": 628563.625,
+    "total_ns": 502850900,
+    "ops": 800,
+    "checksum": 16020800,
+    "alloc_kb": 0
+  }
+}

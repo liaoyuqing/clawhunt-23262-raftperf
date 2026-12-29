@@ -1,0 +1,81 @@
+{
+  "label": "official: full candidate workspace including candidate tests",
+  "verdict": "fail",
+  "blocking": [
+    "B1",
+    "B3"
+  ],
+  "score": 0,
+  "ratios": {
+    "append_batch": 0.023928,
+    "append_seq": 0.00251,
+    "compact_churn": 0,
+    "entries_read": 0.006013,
+    "term_scan": 0.057698
+  },
+  "checks": {
+    "benchmark": {
+      "exit": null
+    },
+    "cluster_tests": {
+      "exit": 0
+    },
+    "contract_tests": {
+      "exit": 1
+    },
+    "go_vet": {
+      "exit": 0
+    },
+    "gofmt": {
+      "exit": 0
+    },
+    "protected_files": {
+      "exit": null,
+      "changed": []
+    },
+    "race": {
+      "exit": 2,
+      "skipped": true
+    },
+    "visible_tests": {
+      "exit": 1
+    }
+  },
+  "metrics": [
+    {
+      "workload": "append_seq",
+      "ns_per_op": 487.24,
+      "ops": 20000,
+      "checksum": 20000,
+      "alloc_kb": 6941
+    },
+    {
+      "workload": "append_batch",
+      "ns_per_op": 1143.7505,
+      "ops": 200000,
+      "checksum": 200000,
+      "alloc_kb": 0
+    },
+    {
+      "workload": "term_scan",
+      "ns_per_op": 500.3045,
+      "ops": 200000,
+      "checksum": 200000,
+      "alloc_kb": 0
+    },
+    {
+      "workload": "entries_read",
+      "ns_per_op": 50.7,
+      "ops": 20000,
+      "checksum": 2000000,
+      "alloc_kb": 0
+    },
+    {
+      "workload": "compact_churn",
+      "ns_per_op": 0,
+      "ops": 800,
+      "checksum": 16020800,
+      "alloc_kb": 0
+    }
+  ]
+}

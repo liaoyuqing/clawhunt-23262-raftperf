@@ -1,0 +1,90 @@
+{
+  "blocking": [
+    "B1"
+  ],
+  "checks": {
+    "benchmark": {
+      "error": null
+    },
+    "cluster_tests": {
+      "exit": 0,
+      "output": "ok  \traftperf/hidden\t1.587s\n"
+    },
+    "contract_tests": {
+      "exit": 1,
+      "output": "panic: entries hi out of bound\n\ngoroutine 82 [running]:\nraftperf/store.(*LogStore).Entries(0xc0004022d0, 0x1, 0x2, 0xffffffffffffffff)\n\t<tmp>space/store/store.go:99 +0x605\nraftperf/store.TestTrialConcurrentUse.func2(0x1)\n\t<tmp>space/store/trial_diff_test.go:479 +0xb9\ncreated by raftperf/store.TestTrialConcurrentUse in goroutine 66\n\t<tmp>space/store/trial_diff_test.go:476 +0x1c5\nFAIL\traftperf/store\t1.578s\nFAIL\n"
+    },
+    "go_vet": {
+      "exit": 0,
+      "output": ""
+    },
+    "gofmt": {
+      "exit": 0,
+      "output": ""
+    },
+    "protected_files": {
+      "changed": []
+    },
+    "race": {
+      "exit": 2,
+      "output": "go: -race requires cgo; enable cgo by setting CGO_ENABLED=1\n",
+      "skipped": true
+    },
+    "visible_tests": {
+      "exit": 0,
+      "output": "?   \traftperf/bench\t[no test files]\nok  \traftperf/hidden\t(cached)\nok  \traftperf/store\t1.464s\n"
+    }
+  },
+  "metrics": [
+    {
+      "alloc_kb": 6936,
+      "checksum": 20000,
+      "ns_per_op": 261.965,
+      "ops": 20000,
+      "total_ns": 5239300,
+      "workload": "append_seq"
+    },
+    {
+      "alloc_kb": 0,
+      "checksum": 200000,
+      "ns_per_op": 252.0765,
+      "ops": 200000,
+      "total_ns": 50415300,
+      "workload": "append_batch"
+    },
+    {
+      "alloc_kb": 0,
+      "checksum": 200000,
+      "ns_per_op": 42.299,
+      "ops": 200000,
+      "total_ns": 8459800,
+      "workload": "term_scan"
+    },
+    {
+      "alloc_kb": 0,
+      "checksum": 2000000,
+      "ns_per_op": 0,
+      "ops": 20000,
+      "total_ns": 0,
+      "workload": "entries_read"
+    },
+    {
+      "alloc_kb": 0,
+      "checksum": 16020800,
+      "ns_per_op": 0,
+      "ops": 800,
+      "total_ns": 0,
+      "workload": "compact_churn"
+    }
+  ],
+  "ratios": {
+    "append_batch": 0.005274,
+    "append_seq": 0.00135,
+    "compact_churn": 0.0,
+    "entries_read": 0.0,
+    "term_scan": 0.004878
+  },
+  "score": 0,
+  "verdict": "fail",
+  "workspace": "tests\\_trialws"
+}
